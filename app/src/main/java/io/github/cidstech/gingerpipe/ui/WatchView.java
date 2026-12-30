@@ -28,7 +28,7 @@ import io.github.cidstech.gingerpipe.yt.Item;
 import io.github.cidstech.gingerpipe.yt.Watch;
 import io.github.cidstech.gingerpipe.yt.YouTube;
 
-/** The watch page. Slides over the browser and shrinks into the corner, as the app did from 2013. */
+/** The watch page, which can shrink into a corner while you browse. */
 final class WatchView extends FrameLayout implements Player.Listener {
     static final int HIDDEN = 0, MINI = 1, OPEN = 2;
     private final MainActivity main;
@@ -58,8 +58,6 @@ final class WatchView extends FrameLayout implements Player.Listener {
     int state() { return state; }
     boolean fullscreen() { return fullscreen && state == OPEN; }
 
-    // ---- opening ------------------------------------------------------------------------------
-
     void open(Item i, String file) {
         if (player.active() && player.item != null && !player.item.id.equals(i.id)) back.add(player.item);
         if (back.size() > 50) back.remove(0);
@@ -80,22 +78,27 @@ final class WatchView extends FrameLayout implements Player.Listener {
         final int gen = ++generation;
         App.bg(() -> YouTube.watch(i.id, i.playlistId), (w, e) -> {
             if (gen != generation || w == null) return;
-            watch = w;
+            show(w);
             if (w.title != null) i.title = w.title;
             if (i.channel == null) i.channel = w.channel;
             if (i.channelId == null) i.channelId = w.channelId;
             if (player.item == i) player.watch = w;
-            related.set(w.related.items);
-            comments = new Comments(w.commentsToken);
             arrange();
             video.refresh();
         });
+    }
+
+    private void show(Watch w) {
+        watch = w;
+        related.set(w.related.items);
+        comments = new Comments(w.commentsToken);
     }
 
     /** Picks up a session that kept playing while the window was gone. */
     void resume() {
         if (!player.active()) return;
         player.listen(this);
+        if (watch == null && player.watch != null) show(player.watch);
         if (state == HIDDEN) { state = OPEN; setVisibility(VISIBLE); arrange(); }
     }
 
@@ -125,8 +128,6 @@ final class WatchView extends FrameLayout implements Player.Listener {
         if (Prefs.on("back_minimizes", true)) minimize(); else close();
         return true;
     }
-
-    // ---- layout -------------------------------------------------------------------------------
 
     void setFullscreen(boolean on) {
         fullscreen = on;
@@ -265,21 +266,22 @@ final class WatchView extends FrameLayout implements Player.Listener {
 
     private View tabBar() {
         LinearLayout r = new LinearLayout(main);
-        r.setBackgroundDrawable(Ui.card());
+        r.setBackgroundColor(Ui.card);
         String count = watch.commentCount == null ? "" : " (" + watch.commentCount + ")";
-        String[] names = {"SUGGESTIONS", "COMMENTS" + count};
+        String[] names = {"Suggestions", "Comments" + count};
         tabs = new TextView[2];
         for (int i = 0; i < 2; i++) {
             if (i == 1 && (watch.commentsToken == null || Prefs.on("hide_comments", false))) continue;
             final boolean c = i == 1;
-            tabs[i] = Ui.flat(main, names[i], 0, c == showComments ? Ui.RED : Ui.dim, v -> {
+            tabs[i] = Ui.tab(main, names[i], v -> {
                 showComments = c;
                 list.setAdapter(c ? comments : related);
-                tabs[0].setTextColor(c ? Ui.dim : Ui.RED);
-                if (tabs[1] != null) tabs[1].setTextColor(c ? Ui.RED : Ui.dim);
+                Ui.select(tabs[0], !c);
+                if (tabs[1] != null) Ui.select(tabs[1], c);
                 if (c) comments.more();
             });
-            r.addView(tabs[i], Ui.lin(0, Ui.dp(44), 1));
+            Ui.select(tabs[i], c == showComments);
+            r.addView(tabs[i], Ui.lin(0, Ui.dp(48), 1));
         }
         return r;
     }
@@ -293,7 +295,7 @@ final class WatchView extends FrameLayout implements Player.Listener {
         c.setPadding(Ui.dp(12), Ui.dp(10), Ui.dp(12), Ui.dp(4));
         TextView t = Ui.text(main, i.title, 18, Ui.text);
         c.addView(t);
-        String meta = watch == null ? i.info : (watch.views == null ? "" : watch.views) + (watch.date == null ? "" : "  ·  " + watch.date);
+        String meta = watch == null ? i.info : watch.views;
         if (meta != null) { TextView m = Ui.text(main, meta, 12, Ui.dim); m.setPadding(0, Ui.dp(4), 0, 0); c.addView(m); }
 
         LinearLayout actions = Ui.row(main);
@@ -327,10 +329,19 @@ final class WatchView extends FrameLayout implements Player.Listener {
             }
             info.addView(ch);
         }
-        if (watch != null && watch.description != null && watch.description.length() > 0) {
+        if (watch != null && (watch.description != null && watch.description.length() > 0 || watch.date != null)) {
+            LinearLayout about = Ui.column(main);
+            about.setBackgroundDrawable(Ui.card());
+            about.setPadding(Ui.dp(12), Ui.dp(10), Ui.dp(12), Ui.dp(12));
+            if (watch.date != null) {
+                // YouTube sends either a bare date or a phrase such as "Streamed live on May 1, 2020".
+                boolean bare = Character.isDigit(watch.date.charAt(0)) || watch.date.matches("[A-Z][a-z]{2} \\d.*");
+                TextView when = Ui.bold(Ui.text(main, (bare ? "Published on " : "") + watch.date, 13, Ui.text));
+                when.setPadding(0, 0, 0, Ui.dp(4));
+                about.addView(when);
+            }
+            info.addView(about);
             final TextView d = Ui.text(main, watch.description, 13, Ui.text);
-            d.setBackgroundDrawable(Ui.card());
-            d.setPadding(Ui.dp(12), Ui.dp(10), Ui.dp(12), Ui.dp(12));
             d.setMaxLines(openDescription ? 1000 : 3);
             if (openDescription) Linkify.addLinks(d, Linkify.WEB_URLS);
             d.setOnClickListener(v -> {
@@ -338,10 +349,10 @@ final class WatchView extends FrameLayout implements Player.Listener {
                 d.setMaxLines(openDescription ? 1000 : 3);
                 if (openDescription) Linkify.addLinks(d, Linkify.WEB_URLS); else d.setText(watch.description);
             });
-            info.addView(d);
+            about.addView(d);
         }
         if (watch != null && !watch.chapters.isEmpty()) {
-            TextView k = Ui.flat(main, "CHAPTERS (" + watch.chapters.size() + ")", Ui.card, Ui.dim, v -> Menus.chapters(main, watch));
+            TextView k = Ui.flat(main, "Chapters (" + watch.chapters.size() + ")", Ui.card, Ui.dim, v -> Menus.chapters(main, watch));
             k.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
             info.addView(k);
         }
@@ -379,8 +390,6 @@ final class WatchView extends FrameLayout implements Player.Listener {
         });
     }
 
-    // ---- moving between videos ----------------------------------------------------------------
-
     boolean hasPrevious() { return !back.isEmpty(); }
     boolean hasNext() { return upNext() != null; }
     private Item upNext() {
@@ -397,8 +406,6 @@ final class WatchView extends FrameLayout implements Player.Listener {
     void previous() { if (!back.isEmpty()) { int s = state; load(back.remove(back.size() - 1), null); keepState(s); } }
     private void keepState(int s) { if (s == MINI) { state = MINI; arrange(); } }
 
-    // ---- player events ------------------------------------------------------------------------
-
     @Override public void onPlayerChanged() { video.refresh(); main.playerChanged(); }
     @Override public void onVideoSize(int w, int h) { video.requestLayout(); video.refresh(); if (h > w && !fullscreen && state == OPEN) arrange(); }
     @Override public void onPlayerMessage(String t) { video.hint(t); }
@@ -409,8 +416,6 @@ final class WatchView extends FrameLayout implements Player.Listener {
     boolean key(int k) { return state == OPEN && fullscreen && video.key(k); }
     PlayerView video() { return video; }
     void visible(boolean on) { if (on) video.attach(); else video.detach(); }
-
-    // ---- comments -----------------------------------------------------------------------------
 
     private final class Comments extends BaseAdapter {
         private final List<Watch.Comment> all = new ArrayList<>();

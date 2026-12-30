@@ -185,14 +185,14 @@ class FeedScreen extends Screen {
             LinearLayout tabs = new LinearLayout(main);
             for (final String[] t : h.tabs) {
                 if (t[0].matches("(?i)posts|community|store|membership")) continue;
-                TextView b = Ui.flat(main, t[0].toUpperCase(), 0, Ui.dim, null);
+                TextView b = Ui.tab(main, t[0], null);
                 b.setOnClickListener(v -> {
                     tab = t[1];
-                    for (int i = 0; i < tabs.getChildCount(); i++) ((TextView) tabs.getChildAt(i)).setTextColor(Ui.dim);
-                    b.setTextColor(Ui.RED);
+                    for (int i = 0; i < tabs.getChildCount(); i++) Ui.select((TextView) tabs.getChildAt(i), false);
+                    Ui.select(b, true);
                     refresh();
                 });
-                if (tabs.getChildCount() == 0) b.setTextColor(Ui.RED);
+                if (tabs.getChildCount() == 0) Ui.select(b, true);
                 tabs.addView(b, Ui.lin(Ui.WRAP, Ui.dp(44)));
             }
             HorizontalScrollView s = new HorizontalScrollView(main);
@@ -228,10 +228,10 @@ class FeedScreen extends Screen {
         }
         void set(boolean v) { on = v; paint(); }
         private void paint() {
-            setText(on ? "✓ Subscribed" : "Subscribe");
+            setText(on ? "Subscribed" : "Subscribe");
             setTextColor(on ? Ui.dim : 0xffffffff);
             setBackgroundDrawable(Ui.touch(on ? Ui.bg : Ui.RED));
-            setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8)); // old Androids reset it with the background
+            setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8)); // Android 2.3 resets padding with the background
         }
     }
 }

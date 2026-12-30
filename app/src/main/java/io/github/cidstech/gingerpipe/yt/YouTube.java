@@ -25,8 +25,6 @@ public final class YouTube {
 
     private YouTube() {}
 
-    // ---- transport ----------------------------------------------------------------------------
-
     /** YouTube challenges requests that carry no visitor id, so fetch one and keep it. */
     private static synchronized String visitor() throws IOException {
         if (visitor != null) return visitor;
@@ -74,8 +72,6 @@ public final class YouTube {
             throw e;
         }
     }
-
-    // ---- lists --------------------------------------------------------------------------------
 
     public static Page browse(String browseId, String params) throws Exception {
         JSONObject r = call(Client.WEB, "browse", new JSONObject().put("browseId", browseId).put("params", params), false);
@@ -187,19 +183,19 @@ public final class YouTube {
         return h;
     }
 
-    // ---- watching -----------------------------------------------------------------------------
-
     /** Finds playable streams, trying each client until one works. */
     public static Stream stream(String id, boolean needProgressive) throws Exception {
         String reason = null;
         Exception failure = null;
-        for (int round = 0; round < 2; round++) {
+        final int rounds = 4;
+        for (int round = 0; round < rounds; round++) {
             for (Client c : new Client[]{Client.VISIONOS, Client.IOS_PRODUCER}) {
                 try {
                     JSONObject r = call(c, "player", new JSONObject().put("videoId", id).put("contentCheckOk", true).put("racyCheckOk", true), false);
                     String status = J.str(r, "playabilityStatus/status");
                     Stream s = Stream.parse(id, r, c);
                     if ("OK".equals(status) && (s.live ? s.hls != null : !s.video.isEmpty() || !s.audio.isEmpty())) {
+                        if (c == Client.VISIONOS && round < rounds - 1 && cutOff(s)) break;
                         if (needProgressive && !s.live) s.progressive = progressive(id);
                         return s;
                     }
@@ -210,10 +206,34 @@ public final class YouTube {
                 } catch (Http.Status e) { failure = e; }
             }
             if (reason != null && !reason.contains("bot")) break;
-            newVisitor(); // a flagged visitor id is the usual cause of a bot check
+            if (failure != null && round > 0) break;
+            newVisitor(); // bot checks and cut-off streams both follow the visitor id
         }
         if (reason != null) throw new IOException(reason);
         throw failure != null ? failure : new IOException("No playable formats for this video.");
+    }
+
+    /**
+     * About one visitor id in ten gets stream URLs that answer 403 beyond the first minute or so.
+     * Asks for two bytes near the end of the smallest file to find out before playing.
+     */
+    private static boolean cutOff(Stream s) {
+        Stream.Fmt smallest = null;
+        for (Stream.Fmt f : s.audio) if (f.size > 0 && (smallest == null || f.size < smallest.size)) smallest = f;
+        if (s.live || smallest == null) return false;
+        long at = smallest.size * 9 / 10;
+        Map<String, String> h = new HashMap<>();
+        h.put("User-Agent", s.ua);
+        h.put("Range", "bytes=" + at + "-" + (at + 1));
+        java.net.HttpURLConnection c = null;
+        try {
+            c = Http.open(smallest.url, h);
+            return c.getResponseCode() == 403;
+        } catch (IOException e) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     private static Stream.Fmt progressive(String id) {
@@ -339,8 +359,6 @@ public final class YouTube {
         return out;
     }
 
-    // ---- account actions ----------------------------------------------------------------------
-
     public static void rate(String videoId, int rating) throws Exception {
         call(Client.TV, rating > 0 ? "like/like" : rating < 0 ? "like/dislike" : "like/removelike",
                 new JSONObject().put("target", new JSONObject().put("videoId", videoId)), true);
@@ -395,8 +413,6 @@ public final class YouTube {
         String s = d < 10 ? String.format(java.util.Locale.US, "%.1f", d) : String.valueOf((long) d);
         return (s.endsWith(".0") ? s.substring(0, s.length() - 2) : s) + u[i];
     }
-
-    // ---- links --------------------------------------------------------------------------------
 
     private static final Pattern VIDEO = Pattern.compile("(?:youtu\\.be/|[?&]v=|/shorts/|/live/|/embed/|/v/|vnd\\.youtube:(?://)?)([-_A-Za-z0-9]{11})");
     public static String videoId(String url) { Matcher m = VIDEO.matcher(url); return m.find() ? m.group(1) : null; }

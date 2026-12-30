@@ -10,7 +10,7 @@
     <PreferenceCategory android:title="Playback">
         <ListPreference android:key="quality_wifi" android:title="Quality on Wi-Fi" android:dialogTitle="Quality on Wi-Fi" android:entries="@array/quality_wifi_names" android:entryValues="@array/quality_wifi_values" android:defaultValue="0" />
         <ListPreference android:key="quality_mobile" android:title="Quality on mobile data" android:dialogTitle="Quality on mobile data" android:entries="@array/quality_mobile_names" android:entryValues="@array/quality_mobile_values" android:defaultValue="360" />
-        <CheckBoxPreference android:key="allow_60fps" android:title="60 frames per second" android:summary="Offer 1440p60, 1080p60 and 720p60 where available" android:defaultValue="true" />
+        <CheckBoxPreference android:key="allow_60fps" android:title="60 frames per second" android:summary="Allow 720p60 and higher" android:defaultValue="true" />
         <ListPreference android:key="codec" android:title="Preferred codec" android:dialogTitle="Preferred codec" android:entries="@array/codec_names" android:entryValues="@array/codec_values" android:defaultValue="auto" />
         <CheckBoxPreference android:key="show_unsupported" android:title="Show unsupported qualities" android:summary="List formats this device says it cannot play" android:defaultValue="false" />
         <ListPreference android:key="speed" android:title="Default speed" android:dialogTitle="Default speed" android:entries="@array/speed_names" android:entryValues="@array/speed_values" android:defaultValue="1" />
@@ -18,29 +18,29 @@
         <CheckBoxPreference android:key="autoplay" android:title="Autoplay" android:summary="Play the next video when one ends" android:defaultValue="true" />
         <CheckBoxPreference android:key="resume" android:title="Resume playback" android:summary="Continue videos where you left off" android:defaultValue="true" />
         <ListPreference android:key="leave_action" android:title="When leaving the app" android:dialogTitle="When leaving the app" android:entries="@array/leave_action_names" android:entryValues="@array/leave_action_values" android:defaultValue="auto" />
-        <CheckBoxPreference android:key="system_player" android:title="Use the system player" android:summary="360p only. Try this if videos fail to play" android:defaultValue="false" />
+        <CheckBoxPreference android:key="system_player" android:title="Use the system player" android:summary="Limited to 360p. Use if videos fail to play" android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="Controls">
-        <CheckBoxPreference android:key="back_minimizes" android:title="Back shrinks the video" android:summary="Otherwise Back closes it" android:defaultValue="true" />
+        <CheckBoxPreference android:key="back_minimizes" android:title="Back shrinks the video" android:summary="Back closes the video when off" android:defaultValue="true" />
         <CheckBoxPreference android:key="rotate_fullscreen" android:title="Full screen when rotated" android:summary="Phones only" android:defaultValue="true" />
         <CheckBoxPreference android:key="zoom_fill" android:title="Fill the screen" android:summary="Crop instead of showing black bars in full screen" android:defaultValue="false" />
         <CheckBoxPreference android:key="gestures" android:title="Swipe gestures" android:summary="In full screen, swipe left side for brightness, right side for volume" android:defaultValue="true" />
-        <CheckBoxPreference android:key="seek_preview" android:title="Previews while seeking" android:summary="Show small frames as you drag" android:defaultValue="true" />
+        <CheckBoxPreference android:key="seek_preview" android:title="Previews while seeking" android:summary="Show thumbnails above the seek bar" android:defaultValue="true" />
         <ListPreference android:key="double_tap" android:title="Double-tap to skip" android:dialogTitle="Double-tap to skip" android:entries="@array/double_tap_names" android:entryValues="@array/double_tap_values" android:defaultValue="10" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="Sound">
-        <ListPreference android:key="audio_quality" android:title="Sound quality" android:dialogTitle="Sound quality" android:entries="@array/audio_quality_names" android:entryValues="@array/audio_quality_values" android:defaultValue="high" />
-        <ListPreference android:key="audio_language" android:title="Sound track" android:dialogTitle="Sound track" android:entries="@array/audio_language_names" android:entryValues="@array/audio_language_values" android:defaultValue="original" />
-        <CheckBoxPreference android:key="stable_volume" android:title="Stable volume" android:summary="Even out loud and quiet parts, where YouTube offers it" android:defaultValue="false" />
+    <PreferenceCategory android:title="Audio">
+        <ListPreference android:key="audio_quality" android:title="Audio quality" android:dialogTitle="Audio quality" android:entries="@array/audio_quality_names" android:entryValues="@array/audio_quality_values" android:defaultValue="high" />
+        <ListPreference android:key="audio_language" android:title="Audio track" android:dialogTitle="Audio track" android:entries="@array/audio_language_names" android:entryValues="@array/audio_language_values" android:defaultValue="original" />
+        <CheckBoxPreference android:key="stable_volume" android:title="Stable volume" android:summary="Reduce differences in loudness, if available" android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="Captions">
-        <CheckBoxPreference android:key="captions" android:title="Show captions" android:summary="Turn them on automatically when available" android:defaultValue="false" />
+        <CheckBoxPreference android:key="captions" android:title="Show captions" android:summary="Turn on when available" android:defaultValue="false" />
         <ListPreference android:key="caption_language" android:title="Caption language" android:dialogTitle="Caption language" android:entries="@array/caption_language_names" android:entryValues="@array/caption_language_values" android:defaultValue="" />
         <ListPreference android:key="caption_size" android:title="Text size" android:dialogTitle="Text size" android:entries="@array/caption_size_names" android:entryValues="@array/caption_size_values" android:defaultValue="16" />
         <ListPreference android:key="caption_style" android:title="Style" android:dialogTitle="Style" android:entries="@array/caption_style_names" android:entryValues="@array/caption_style_values" android:defaultValue="box" />
     </PreferenceCategory>
     <PreferenceCategory android:title="SponsorBlock">
-        <CheckBoxPreference android:key="sponsorblock" android:title="Skip segments" android:summary="Uses sponsor.ajay.app. Only a hash prefix is sent, not the video" android:defaultValue="true" />
+        <CheckBoxPreference android:key="sponsorblock" android:title="Skip segments" android:summary="Uses the SponsorBlock database (sponsor.ajay.app)" android:defaultValue="true" />
         <CheckBoxPreference android:key="sb_sponsor" android:title="Sponsors" android:summary="Skip automatically" android:defaultValue="true" />
         <CheckBoxPreference android:key="sb_selfpromo" android:title="Self-promotion" android:summary="Skip automatically" android:defaultValue="true" />
         <CheckBoxPreference android:key="sb_interaction" android:title="Subscribe reminders" android:summary="Skip automatically" android:defaultValue="false" />
@@ -56,12 +56,12 @@
     <PreferenceCategory android:title="Content">
         <ListPreference android:key="content_language" android:title="Language" android:dialogTitle="Language" android:entries="@array/content_language_names" android:entryValues="@array/content_language_values" android:defaultValue="" />
         <ListPreference android:key="content_country" android:title="Country" android:dialogTitle="Country" android:entries="@array/content_country_names" android:entryValues="@array/content_country_values" android:defaultValue="" />
-        <CheckBoxPreference android:key="restricted_mode" android:title="Restricted mode" android:summary="Ask YouTube to filter mature content" android:defaultValue="false" />
-        <CheckBoxPreference android:key="show_dislikes" android:title="Show dislike counts" android:summary="Estimates from returnyoutubedislikeapi.com, which receives the video ID" android:defaultValue="false" />
+        <CheckBoxPreference android:key="restricted_mode" android:title="Restricted mode" android:summary="Hide videos that may contain mature content" android:defaultValue="false" />
+        <CheckBoxPreference android:key="show_dislikes" android:title="Show dislike counts" android:summary="Estimates from Return YouTube Dislike. Sends it the video ID" android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="Privacy">
-        <CheckBoxPreference android:key="keep_history" android:title="Keep watch history" android:summary="On this device. Also powers resume" android:defaultValue="true" />
-        <CheckBoxPreference android:key="sync_history" android:title="Use YouTube history" android:summary="When signed in, report what you watch to your account" android:defaultValue="true" />
+        <CheckBoxPreference android:key="keep_history" android:title="Keep watch history" android:summary="Also used to resume videos" android:defaultValue="true" />
+        <CheckBoxPreference android:key="sync_history" android:title="Use YouTube history" android:summary="Add watched videos to your account when signed in" android:defaultValue="true" />
         <CheckBoxPreference android:key="keep_searches" android:title="Keep search history" android:summary="On this device" android:defaultValue="true" />
         <CheckBoxPreference android:key="suggestions" android:title="Search suggestions" android:summary="Sends what you type to YouTube" android:defaultValue="true" />
         <Preference android:key="clear_history" android:title="Clear watch history" android:summary="On this device" />
@@ -73,6 +73,6 @@
         <Preference android:key="about_credits" android:title="Credits" android:summary="Created by Cidstech and Claude Opus 5.6" />
         <Preference android:key="about_source" android:title="Source code" android:summary="github.com/cidstech/GingerPipe" />
         <Preference android:key="about_issue" android:title="Report a problem" android:summary="" />
-        <Preference android:key="about_legal" android:title="Legal" android:summary="Free software under the GNU GPL v3. Uses ExoPlayer and Conscrypt (Apache 2.0). Not affiliated with YouTube or Google." />
+        <Preference android:key="about_legal" android:title="Legal" android:summary="Free software under the GNU GPL v3. Uses ExoPlayer, Conscrypt and Material icons (Apache 2.0). Not affiliated with YouTube or Google." />
     </PreferenceCategory>
 </PreferenceScreen>

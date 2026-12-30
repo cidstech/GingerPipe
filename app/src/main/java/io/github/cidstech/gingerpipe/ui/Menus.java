@@ -48,6 +48,22 @@ final class Menus {
         b.show();
     }
 
+    /** A dropdown under the button that opened it, or a dialog before Android 3.0. */
+    static void popup(MainActivity a, View anchor, String title, Choices c) {
+        if (a.isFinishing()) return;
+        if (android.os.Build.VERSION.SDK_INT < 11) show(a, title, c, false);
+        else Dropdown.show(a, anchor, c);
+    }
+    @android.annotation.TargetApi(11)
+    private static final class Dropdown {
+        static void show(MainActivity a, View anchor, final Choices c) {
+            android.widget.PopupMenu m = new android.widget.PopupMenu(a, anchor);
+            for (int i = 0; i < c.names.size(); i++) m.getMenu().add(0, i, i, c.names.get(i));
+            m.setOnMenuItemClickListener(item -> { c.acts.get(item.getItemId()).run(); return true; });
+            m.show();
+        }
+    }
+
     static void text(MainActivity a, String title, String body) {
         TextView t = new TextView(a);
         t.setText(body);
@@ -63,9 +79,7 @@ final class Menus {
                 .setNegativeButton("Not now", null).show();
     }
 
-    // ---- items --------------------------------------------------------------------------------
-
-    static void item(final MainActivity a, final Item i) {
+    static void item(final MainActivity a, final Item i, View anchor) {
         Choices c = new Choices();
         if (i.type == Item.VIDEO) {
             c.add("Add to…", () -> addTo(a, i));
@@ -75,7 +89,7 @@ final class Menus {
         c.add("Share", () -> share(a, i));
         final Screen s = a.current();
         if (s instanceof Screens.Local && i.type == Item.VIDEO) c.add("Remove from this list", () -> { ((Screens.Local) s).remove(i); s.refresh(); });
-        show(a, i.title, c, false);
+        popup(a, anchor, i.title, c);
     }
 
     static void share(MainActivity a, Item i) {
@@ -100,8 +114,6 @@ final class Menus {
         show(a, "Add to", c, false);
     }
 
-    // ---- downloads ----------------------------------------------------------------------------
-
     static void download(final MainActivity a, final Item i, final Stream ready) {
         if (!a.canStore(() -> download(a, i, ready))) return;
         if (ready != null && ready.file != null) return;
@@ -117,7 +129,7 @@ final class Menus {
         if (!tracks.isEmpty()) {
             Choices c = new Choices();
             for (final Stream.Fmt t : tracks) c.add(t.trackName, () -> formats(a, i, s, t.trackId));
-            show(a, "Sound track", c, false);
+            show(a, "Audio track", c, false);
         } else formats(a, i, s, null);
     }
 
@@ -125,7 +137,7 @@ final class Menus {
         Choices c = new Choices();
         List<Codecs.Choice> l = new ArrayList<>();
         if (Prefs.systemPlayer()) for (Stream.Fmt f : s.video) {
-            // No decoder list to consult on these versions: offer H.264, which they all speak.
+            // These versions have no decoder list, so offer H.264 only.
             if (!f.codecs.startsWith("avc1") || f.quality() > 720 || f.fps > 32) continue;
             Codecs.Choice x = new Codecs.Choice();
             x.fmt = f; x.quality = f.quality(); x.label = f.quality() + "p"; x.smooth = true;
@@ -134,10 +146,10 @@ final class Menus {
         for (final Codecs.Choice q : l) {
             Stream.Fmt au = Mux.bestAudio(s, q.fmt.mp4(), track, false);
             if (au == null) continue;
-            c.add(q.label + "  ·  " + (q.fmt.mp4() ? "MP4" : "WebM") + "  ·  " + size(q.fmt.size + au.size), () -> start(a, i, q.fmt, q.label, track));
+            c.add(q.label + " " + (q.fmt.mp4() ? "MP4" : "WebM") + " (" + size(q.fmt.size + au.size) + ")", () -> start(a, i, q.fmt, q.label, track));
         }
         Stream.Fmt au = Mux.bestAudio(s, true, track, false);
-        if (au != null) c.add("Sound only  ·  M4A  ·  " + size(au.size), () -> start(a, i, null, "Sound only", track));
+        if (au != null) c.add("Audio only M4A (" + size(au.size) + ")", () -> start(a, i, null, "Audio only", track));
         show(a, "Download", c, false);
     }
     private static void start(MainActivity a, Item i, Stream.Fmt f, String label, String track) {
@@ -146,20 +158,18 @@ final class Menus {
     }
     static String size(long b) { return b > 1 << 30 ? String.format(java.util.Locale.US, "%.1f GB", b / 1073741824.0) : Math.max(1, b >> 20) + " MB"; }
 
-    // ---- player -------------------------------------------------------------------------------
-
     static void player(final MainActivity a) {
         final Player p = Player.get();
         if (p.stream == null) return;
         Choices c = new Choices();
         String cur = p.currentQuality();
-        if (!p.choices.isEmpty()) c.add("Quality  ·  " + (p.choice == null ? "Auto" + (cur == null ? "" : " (" + cur + ")") : p.choice.label), () -> qualities(a));
-        else if (p.systemEngine()) c.add("Quality  ·  360p", () -> text(a, "Quality", "This Android version (or the “system player” setting) can only play YouTube's combined 360p file. Higher qualities need Android 4.1 or newer. You can still download other sizes."));
-        if (!p.stream.audioTracks().isEmpty() && !p.systemEngine()) c.add("Sound track", () -> audio(a));
-        if (!p.systemEngine() || android.os.Build.VERSION.SDK_INT >= 23) c.add("Speed  ·  " + trim(p.speed) + "×", () -> speed(a));
+        if (!p.choices.isEmpty()) c.add("Quality: " + (p.choice == null ? "Auto" + (cur == null ? "" : " (" + cur + ")") : p.choice.label), () -> qualities(a));
+        else if (p.systemEngine()) c.add("Quality: 360p", () -> text(a, "Quality", "The system player only supports 360p. Higher qualities need Android 4.1."));
+        if (!p.stream.audioTracks().isEmpty() && !p.systemEngine()) c.add("Audio track", () -> audio(a));
+        if (!p.systemEngine() || android.os.Build.VERSION.SDK_INT >= 23) c.add("Speed: " + (p.speed == 1 ? "Normal" : trim(p.speed) + "x"), () -> speed(a));
         if (!p.stream.captions.isEmpty()) c.add("Captions", () -> captions(a));
-        c.add(p.loop ? "Loop  ·  On" : "Loop  ·  Off", () -> { p.loop = !p.loop; Ui.toast(p.loop ? "Looping this video" : "Loop off"); });
-        c.add("Sleep timer" + (p.sleepAt > 0 ? "  ·  " + Ui.clock(p.sleepAt - System.currentTimeMillis()) : p.sleepAtEnd ? "  ·  End of video" : ""), () -> sleep(a));
+        c.add(p.loop ? "Loop: On" : "Loop: Off", () -> { p.loop = !p.loop; Ui.toast(p.loop ? "Looping this video" : "Loop off"); });
+        c.add("Sleep timer" + (p.sleepAt > 0 ? ": " + Ui.clock(p.sleepAt - System.currentTimeMillis()) : p.sleepAtEnd ? ": End of video" : ""), () -> sleep(a));
         c.add("Stats", () -> stats(a));
         show(a, "Player", c, false);
     }
@@ -169,19 +179,19 @@ final class Menus {
         final Player p = Player.get();
         Choices c = new Choices();
         c.add("Auto", p.choice == null, () -> p.setQuality(null));
-        for (final Codecs.Choice q : p.choices) c.add(q.label + (q.smooth ? "" : "  (may stutter)"), p.choice != null && p.choice.label.equals(q.label), () -> p.setQuality(q));
+        for (final Codecs.Choice q : p.choices) c.add(q.label + (q.smooth ? "" : " (software)"), p.choice != null && p.choice.label.equals(q.label), () -> p.setQuality(q));
         show(a, "Quality", c, true);
     }
     private static void audio(MainActivity a) {
         final Player p = Player.get();
         Choices c = new Choices();
         for (final Stream.Fmt f : p.stream.audioTracks()) c.add(f.trackName, f.trackId.equals(p.audioTrack), () -> p.setAudio(f.trackId));
-        show(a, "Sound track", c, true);
+        show(a, "Audio track", c, true);
     }
     private static void speed(MainActivity a) {
         final Player p = Player.get();
         Choices c = new Choices();
-        for (final float s : new float[]{0.25f, 0.5f, 0.75f, 1, 1.25f, 1.5f, 1.75f, 2, 2.5f, 3}) c.add(s == 1 ? "Normal" : trim(s) + "×", p.speed == s, () -> p.setSpeed(s));
+        for (final float s : new float[]{0.25f, 0.5f, 0.75f, 1, 1.25f, 1.5f, 1.75f, 2, 2.5f, 3}) c.add(s == 1 ? "Normal" : trim(s) + "x", p.speed == s, () -> p.setSpeed(s));
         show(a, "Speed", c, true);
     }
     static void captions(final MainActivity a) {
@@ -218,8 +228,6 @@ final class Menus {
         show(a, "Chapters", c, false);
     }
 
-    // ---- comments -----------------------------------------------------------------------------
-
     static View comment(final MainActivity a, final Watch.Comment c) {
         LinearLayout r = new LinearLayout(a);
         r.setBackgroundDrawable(Ui.card());
@@ -229,12 +237,24 @@ final class Menus {
         Images.avatar(av, c.avatar, Ui.dp(32));
         LinearLayout w = Ui.column(a);
         w.setPadding(Ui.dp(10), 0, 0, 0);
-        w.addView(Ui.lines(Ui.bold(Ui.text(a, c.author + "  ·  " + c.when, 12, c.creator ? Ui.RED : Ui.dim)), 1));
+        w.addView(Ui.lines(Ui.bold(Ui.text(a, c.author == null || c.author.trim().length() == 0 ? c.when : c.author + "  " + c.when, 12, c.creator ? Ui.RED : Ui.dim)), 1));
         w.addView(Ui.text(a, c.text, 14, Ui.text));
         boolean replies = c.repliesToken != null;
-        String foot = (c.likes == null || c.likes.trim().length() == 0 ? "" : "👍 " + c.likes) + (replies ? "    View " + c.replies + (("1").equals(c.replies) ? " reply" : " replies") : "");
-        if (android.os.Build.VERSION.SDK_INT < 19) foot = foot.replace("👍 ", "+"); // no emoji font
-        if (foot.length() > 0) { TextView f = Ui.text(a, foot, 12, Ui.dim); f.setPadding(0, Ui.dp(4), 0, 0); w.addView(f); }
+        boolean liked = c.likes != null && c.likes.trim().length() > 0;
+        if (liked || replies) {
+            LinearLayout foot = Ui.row(a);
+            foot.setPadding(0, Ui.dp(6), 0, 0);
+            if (liked) {
+                ImageView thumb = new ImageView(a);
+                thumb.setImageDrawable(new Icons(Icons.LIKE, Ui.dim, Ui.dp(14)));
+                foot.addView(thumb);
+                TextView n = Ui.text(a, c.likes.trim(), 12, Ui.dim);
+                n.setPadding(Ui.dp(4), 0, Ui.dp(16), 0);
+                foot.addView(n);
+            }
+            if (replies) foot.addView(Ui.text(a, "View " + c.replies + ("1".equals(c.replies) ? " reply" : " replies"), 12, Ui.dim));
+            w.addView(foot);
+        }
         r.addView(w, Ui.lin(0, Ui.WRAP, 1));
         if (replies) { r.setFocusable(true); r.setOnClickListener(v -> replies(a, c)); }
         return r;

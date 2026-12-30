@@ -55,8 +55,6 @@ final class Mp4Joiner {
         }
     }
 
-    // ---- reading ------------------------------------------------------------------------------
-
     private static void read(Track t) throws IOException {
         long pos = 0, len = t.file.length();
         byte[] h = new byte[16];
@@ -154,8 +152,6 @@ final class Mp4Joiner {
             });
         });
     }
-
-    // ---- writing ------------------------------------------------------------------------------
 
     private static void write(File out, Mux.Job job, List<Track> tracks) throws IOException {
         List<Chunk> order = new ArrayList<>();

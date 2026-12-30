@@ -15,9 +15,8 @@ import io.github.cidstech.gingerpipe.BuildConfig;
 import io.github.cidstech.gingerpipe.Prefs;
 import io.github.cidstech.gingerpipe.R;
 import io.github.cidstech.gingerpipe.data.Db;
-import io.github.cidstech.gingerpipe.net.Tls;
 
-/** Everything adjustable. The list itself is res/xml/settings.xml. */
+/** The settings screen, defined in res/xml/settings.xml. */
 @SuppressWarnings("deprecation") // the fragment-based replacement needs Android 3.0
 public final class SettingsActivity extends PreferenceActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static final String REPO = "https://github.com/cidstech/GingerPipe";
@@ -32,7 +31,7 @@ public final class SettingsActivity extends PreferenceActivity implements Shared
         click("clear_images", () -> { Images.clear(); Ui.toast("Image cache cleared"); });
         click("about_source", () -> web(REPO));
         click("about_issue", () -> web(REPO + "/issues"));
-        findPreference("about_version").setSummary(BuildConfig.VERSION_NAME + " · Android " + Build.VERSION.RELEASE + " · " + Build.CPU_ABI + " · TLS: " + Tls.description);
+        findPreference("about_version").setSummary("Version " + BuildConfig.VERSION_NAME);
         if (Build.VERSION.SDK_INT < 16) {
             Preference p = findPreference("system_player");
             p.setEnabled(false);

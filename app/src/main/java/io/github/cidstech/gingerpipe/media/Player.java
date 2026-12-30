@@ -65,8 +65,6 @@ public final class Player implements Engine.Events, AudioManager.OnAudioFocusCha
     public void listen(Listener l) { listener = l; }
     private void changed() { if (listener != null) listener.onPlayerChanged(); PlaybackService.refresh(ctx); }
 
-    // ---- session ------------------------------------------------------------------------------
-
     public void open(final Item i, final String file) {
         close();
         final int gen = ++generation;
@@ -157,8 +155,6 @@ public final class Player implements Engine.Events, AudioManager.OnAudioFocusCha
         PlaybackService.stop(ctx);
     }
 
-    // ---- controls -----------------------------------------------------------------------------
-
     public boolean active() { return item != null; }
     public boolean ready() { return engine != null && stream != null && error == null; }
     public boolean playing() { return engine != null && error == null && engine.playing(); }
@@ -233,8 +229,6 @@ public final class Player implements Engine.Events, AudioManager.OnAudioFocusCha
             App.bg(() -> { YouTube.reportWatched(i.id, p, d); return null; }, null);
     }
 
-    // ---- engine events ------------------------------------------------------------------------
-
     @Override public void onState(boolean buffering, boolean end) {
         this.buffering = buffering;
         if (end && !ended) {
@@ -280,8 +274,6 @@ public final class Player implements Engine.Events, AudioManager.OnAudioFocusCha
         if (e instanceof javax.net.ssl.SSLException) return "Couldn't make a secure connection. Check that this device's date and time are right.";
         return e.getMessage() == null ? e.toString() : e.getMessage();
     }
-
-    // ---- sharing the speaker ------------------------------------------------------------------
 
     private void focus() {
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);

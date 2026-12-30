@@ -46,8 +46,8 @@ public final class MainActivity extends Activity {
     private FrameLayout root, pages;
     private Drawer drawer;
     private LinearLayout guide, bar;
-    private ImageView home;
-    private View wordmark;
+    private ImageView home, more;
+    private ImageView logo;
     private TextView title;
     private EditText field;
     private ListView suggestions;
@@ -57,6 +57,7 @@ public final class MainActivity extends Activity {
     private Runnable afterPermission;
     private String look;             // settings that need the window rebuilt when they change
     private int suggestGen;
+    private boolean wasPip;
 
     @Override protected void onCreate(Bundle b) {
         Ui.theme(this);
@@ -74,8 +75,6 @@ public final class MainActivity extends Activity {
         return s.equals("subscriptions") ? Screens.subscriptions(this) : s.equals("downloads") ? new Screens.Downloads(this) : Screens.home(this);
     }
 
-    // ---- window -------------------------------------------------------------------------------
-
     private void build() {
         root = new FrameLayout(this);
         LinearLayout page = Ui.column(this);
@@ -84,14 +83,11 @@ public final class MainActivity extends Activity {
         int size = Ui.dp(Ui.tablet(this) ? 56 : 48);
         home = Ui.button(this, Icons.MENU, Ui.icon, "Guide", v -> { if (stack.size() > 1 || searching()) onBackPressed(); else drawer.toggle(); });
         bar.addView(home, Ui.lin(size, size));
-        ImageView w = new ImageView(this);
-        w.setImageResource(Prefs.dark() ? R.drawable.wordmark_dark : R.drawable.wordmark);
-        w.setScaleType(ImageView.ScaleType.FIT_START);
-        w.setAdjustViewBounds(true);
-        wordmark = w;
-        bar.addView(w, Ui.lin(Ui.WRAP, Ui.dp(26)));
+        logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_launcher);
+        bar.addView(logo, Ui.lin(Ui.dp(32), Ui.dp(32)));
         title = Ui.lines(Ui.text(this, "", 18, Ui.text), 1);
-        title.setPadding(Ui.dp(6), 0, 0, 0);
+        title.setPadding(Ui.dp(8), 0, 0, 0);
         bar.addView(title, Ui.lin(0, Ui.WRAP, 1));
         field = new EditText(this);
         field.setSingleLine();
@@ -114,7 +110,8 @@ public final class MainActivity extends Activity {
         });
         bar.addView(field, Ui.lin(0, Ui.WRAP, 1));
         bar.addView(Ui.button(this, Icons.SEARCH, Ui.icon, "Search", v -> { if (searching()) search(field.getText().toString()); else openSearch(""); }), Ui.lin(size, size));
-        bar.addView(Ui.button(this, Icons.MORE, Ui.icon, "More options", v -> overflow()), Ui.lin(size, size));
+        more = Ui.button(this, Icons.MORE, Ui.icon, "More options", v -> overflow());
+        bar.addView(more, Ui.lin(size, size));
         page.addView(bar, Ui.lin(Ui.MATCH, size));
         View line = new View(this);
         line.setBackgroundColor(Ui.barEdge);
@@ -224,10 +221,8 @@ public final class MainActivity extends Activity {
             new android.app.AlertDialog.Builder(this).setTitle("Open link").setView(t).setNegativeButton("Cancel", null).setPositiveButton("Open", (d, w) -> link(t.getText().toString())).show();
         });
         c.add("Settings", () -> startActivity(new Intent(this, SettingsActivity.class)));
-        Menus.show(this, "GingerPipe", c, false);
+        Menus.popup(this, more, "GingerPipe", c);
     }
-
-    // ---- pages --------------------------------------------------------------------------------
 
     Screen current() { return stack.get(stack.size() - 1); }
 
@@ -256,12 +251,17 @@ public final class MainActivity extends Activity {
         home.setContentDescription(deep ? "Back" : "Guide");
         home.setVisibility(drawer.fixed() && !deep ? View.GONE : View.VISIBLE);
         boolean brand = !s && stack.size() == 1 && current().title().equals("What to Watch");
-        wordmark.setVisibility(brand ? View.VISIBLE : View.GONE);
-        title.setText(brand ? "" : current().title());
+        logo.setVisibility(s ? View.GONE : View.VISIBLE);
+        title.setText(brand ? "GingerPipe" : current().title());
         title.setVisibility(s ? View.GONE : View.VISIBLE);
         for (int i = 0; i < guide.getChildCount(); i++) {
             View v = guide.getChildAt(i);
-            if (v.getTag() instanceof String) v.setBackgroundDrawable(Ui.touch(v.getTag().equals(stack.get(0).title()) ? Ui.RED : 0));
+            if (v.getTag() instanceof String) {
+                boolean on = v.getTag().equals(stack.get(0).title());
+                int l = v.getPaddingLeft(), t = v.getPaddingTop(), r = v.getPaddingRight(), b = v.getPaddingBottom();
+                v.setBackgroundDrawable(Ui.guideEntry(on));
+                v.setPadding(l, t, r, b);
+            }
         }
     }
 
@@ -274,8 +274,6 @@ public final class MainActivity extends Activity {
     void play(Item i, String file) { hideKeyboard(); watch.open(i, file); }
     void watchChanged() { }
     void playerChanged() { }
-
-    // ---- search -------------------------------------------------------------------------------
 
     private boolean searching() { return field.getVisibility() == View.VISIBLE; }
     private void openSearch(String q) {
@@ -323,8 +321,6 @@ public final class MainActivity extends Activity {
         push(new Screens.Search(this, q));
     }
 
-    // ---- links and intents --------------------------------------------------------------------
-
     private boolean handle(Intent i) {
         if (i == null || i.getAction() == null) return false;
         String a = i.getAction();
@@ -349,24 +345,25 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handle(i); }
 
-    // ---- lifecycle ----------------------------------------------------------------------------
-
     private void rebuild() {
         Ui.theme(this);
         look = look();
         for (Screen s : stack) s.hidden();
         stack.clear();
+        boolean mini = watch.state() == WatchView.MINI;
         watch.visible(false);
         build();
         watch.visible(true);
         push(startScreen());
         if (Player.get().active()) watch.resume();
+        if (mini) watch.minimize();
     }
 
     @Override protected void onResume() {
         super.onResume();
         if (!look.equals(look())) rebuild();
         PlaybackService.stop(this);
+        wasPip = false;
         watch.visible(true);
     }
 
@@ -385,7 +382,7 @@ public final class MainActivity extends Activity {
         double r = Math.max(0.42, Math.min(2.38, w / (double) h)); // limits Android puts on the window's shape
         try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational((int) (r * 1000), 1000)).build()); } catch (RuntimeException ignored) { }
     }
-    @Override public void onPictureInPictureModeChanged(boolean in, Configuration c) { super.onPictureInPictureModeChanged(in, c); watch.arrange(); }
+    @Override public void onPictureInPictureModeChanged(boolean in, Configuration c) { super.onPictureInPictureModeChanged(in, c); if (in) wasPip = true; watch.arrange(); }
 
     @Override protected void onPause() {
         super.onPause();
@@ -398,10 +395,11 @@ public final class MainActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         watch.visible(false);
-        // Reached when a picture-in-picture window is dismissed.
-        Player p = Player.get();
-        if (Build.VERSION.SDK_INT >= 26 && p.playing() && leave().equals("pip") && !((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) return;
-        if (Build.VERSION.SDK_INT >= 26 && p.playing() && leave().equals("pip")) { p.play(false); PlaybackService.stop(this); }
+        // Dismissing the picture-in-picture window ends here; so does locking the screen, which shouldn't pause.
+        if (Build.VERSION.SDK_INT >= 26 && wasPip && ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) {
+            Player.get().play(false);
+            PlaybackService.stop(this);
+        }
     }
     @Override protected void onDestroy() {
         super.onDestroy();
@@ -446,8 +444,6 @@ public final class MainActivity extends Activity {
     }
 
     boolean isTv() { return ((UiModeManager) getSystemService(Context.UI_MODE_SERVICE)).getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION; }
-
-    // ---- storage permission -------------------------------------------------------------------
 
     /** True if files can be saved now; otherwise asks and runs the callback if granted. */
     boolean canStore(Runnable then) {

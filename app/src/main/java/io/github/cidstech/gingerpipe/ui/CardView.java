@@ -55,7 +55,7 @@ final class CardView extends LinearLayout {
         badge = Ui.bold(Ui.text(c, "", 11, 0xffffffff));
         badge.setBackgroundColor(0xcc000000);
         badge.setPadding(Ui.dp(4), Ui.dp(1), Ui.dp(4), Ui.dp(1));
-        LayoutParamsFix.margins(thumb, badge, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, Ui.dp(4), Ui.dp(6));
+        Ui.place(thumb, badge, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, Ui.dp(4), Ui.dp(6));
         title = Ui.lines(Ui.text(c, "", compact ? 14 : 15, Ui.text), 2);
         sub = Ui.lines(Ui.text(c, "", 12, Ui.dim), 1);
         info = Ui.lines(Ui.text(c, "", 12, Ui.dim), 1);
@@ -75,7 +75,6 @@ final class CardView extends LinearLayout {
         } else {
             addView(thumb, Ui.lin(Ui.MATCH, Ui.WRAP));
             words.setPadding(Ui.dp(10), Ui.dp(8), 0, Ui.dp(10));
-            title.setMinLines(2);
             foot.addView(words, Ui.lin(0, Ui.WRAP, 1));
             foot.addView(more, Ui.lin(Ui.dp(40), Ui.dp(48)));
             addView(foot, Ui.lin(Ui.MATCH, Ui.WRAP));
@@ -97,19 +96,10 @@ final class CardView extends LinearLayout {
         if (channel) Images.avatar(thumb.image, i.thumb, Ui.dp(88)); else Images.thumb(thumb.image, i, widthPx);
         thumb.invalidate();
         setOnClickListener(v -> a.open(i));
-        OnLongClickListener menu = v -> { Menus.item(a, i); return true; };
+        OnLongClickListener menu = v -> { Menus.item(a, i, more); return true; };
         setOnLongClickListener(menu);
-        more.setOnClickListener(v -> Menus.item(a, i));
-        more.setFocusable(false);   // remotes use long-press instead, which keeps grid navigation simple
+        more.setOnClickListener(v -> Menus.item(a, i, more));
+        more.setFocusable(false); // a remote opens the menu with a long press
         setContentDescription(i.title + (i.channel == null ? "" : ", " + i.channel) + (i.badge == null ? "" : ", " + i.badge));
-    }
-
-    /** Adds a child to a frame with margins in one line. */
-    static final class LayoutParamsFix {
-        static void margins(FrameLayout parent, View v, int gravity, int l, int t, int r, int b) {
-            FrameLayout.LayoutParams p = Ui.frame(Ui.WRAP, Ui.WRAP, gravity);
-            p.setMargins(l, t, r, b);
-            parent.addView(v, p);
-        }
     }
 }

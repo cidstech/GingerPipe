@@ -67,11 +67,42 @@ final class Ui {
         s.addState(new int[]{}, new ColorDrawable(normal));
         return s;
     }
-    /** A white card with the hard one-pixel shadow everything had in 2013. */
+    /** Card with a one-pixel bottom edge. */
     static Drawable card() {
         LayerDrawable l = new LayerDrawable(new Drawable[]{new ColorDrawable(edge), touch(card)});
         l.setLayerInset(1, 0, 0, 0, Math.max(1, dp(1)));
         return l;
+    }
+
+    /** Bar along one edge, marking the selected tab or guide entry. */
+    private static final class Marker extends Drawable {
+        private final android.graphics.Paint paint = new android.graphics.Paint();
+        private final boolean left;
+        private final int thickness;
+        Marker(boolean left, int color, int thickness) { this.left = left; this.thickness = thickness; paint.setColor(color); }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            if (left) c.drawRect(b.left, b.top, b.left + thickness, b.bottom, paint);
+            else c.drawRect(b.left, b.bottom - thickness, b.right, b.bottom, paint);
+        }
+        @Override public void setAlpha(int a) { paint.setAlpha(a); }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { paint.setColorFilter(f); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+    static Drawable guideEntry(boolean selected) {
+        return selected ? new LayerDrawable(new Drawable[]{touch(0xff3d3d3d), new Marker(true, RED, dp(4))}) : touch(0);
+    }
+
+    static TextView tab(Context c, String label, View.OnClickListener l) {
+        TextView t = flat(c, label.toUpperCase(), 0, dim, l);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        select(t, false);
+        return t;
+    }
+    static void select(TextView tab, boolean on) {
+        tab.setTextColor(on ? text : dim);
+        tab.setBackgroundDrawable(new LayerDrawable(new Drawable[]{touch(0), new Marker(false, on ? RED : edge, dp(on ? 4 : 1))}));
+        tab.setPadding(dp(16), 0, dp(16), 0);
     }
 
     static ImageView button(Context c, String icon, int color, String label, View.OnClickListener l) {
@@ -100,6 +131,12 @@ final class Ui {
     static LinearLayout.LayoutParams lin(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
     static LinearLayout.LayoutParams lin(int w, int h, float weight) { return new LinearLayout.LayoutParams(w, h, weight); }
     static FrameLayout.LayoutParams frame(int w, int h, int gravity) { return new FrameLayout.LayoutParams(w, h, gravity); }
+
+    static void place(FrameLayout parent, View v, int gravity, int l, int t, int r, int b) {
+        FrameLayout.LayoutParams p = frame(WRAP, WRAP, gravity);
+        p.setMargins(l, t, r, b);
+        parent.addView(v, p);
+    }
 
     static void toast(String s) { Toast.makeText(App.ctx(), s, Toast.LENGTH_SHORT).show(); }
 

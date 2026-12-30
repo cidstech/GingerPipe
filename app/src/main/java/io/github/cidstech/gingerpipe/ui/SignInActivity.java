@@ -37,13 +37,13 @@ public final class SignInActivity extends Activity {
         c.addView(centered(code));
         status = centered(Ui.text(this, "", 14, Ui.dim));
         c.addView(status);
-        c.addView(Ui.flat(this, "Open the page on this device", Ui.RED, 0xffffffff, v -> {
+        c.addView(Ui.flat(this, "Open in browser", Ui.RED, 0xffffffff, v -> {
             if (current == null) { begin(); return; }
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(current.url))); } catch (Exception e) { Ui.toast("No browser found. Use another device."); }
         }));
         button = (TextView) c.getChildAt(c.getChildCount() - 1);
-        TextView fine = centered(Ui.text(this, "Google will say you are signing in to YouTube on TV. That is how GingerPipe connects: it never sees your password, and the sign-in stays on this device. "
-                + "Unofficial apps are not endorsed by Google, so consider using a secondary account. You can remove access any time at myaccount.google.com/connections.", 12, Ui.dim));
+        TextView fine = centered(Ui.text(this, "Google will show this as YouTube on TV. GingerPipe never sees your password. "
+                + "It is not a Google app, so consider using a secondary account.", 12, Ui.dim));
         c.addView(fine);
         ScrollView s = new ScrollView(this);
         s.setFillViewport(true);
@@ -70,8 +70,8 @@ public final class SignInActivity extends Activity {
             if (e != null) { fail(Player.friendly(e)); return; }
             current = c;
             code.setText(c.user);
-            button.setText("Open the page on this device");
-            status.setText("Waiting for you to approve…");
+            button.setText("Open in browser");
+            status.setText("Waiting for approval…");
             wait(gen);
         });
     }

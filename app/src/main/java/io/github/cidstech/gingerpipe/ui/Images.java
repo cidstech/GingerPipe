@@ -99,7 +99,9 @@ final class Images {
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getPath(), o);
             int s = 1;
-            while (o.outWidth / (s * 2) >= px) s *= 2;
+            // Memory is tight before Android 3.0, so never decode more than the screen can show.
+            int want = Build.VERSION.SDK_INT < 11 ? Math.min(px, App.ctx().getResources().getDisplayMetrics().widthPixels) : px;
+            while (o.outWidth / (s * 2) >= want) s *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = s;
             if (Build.VERSION.SDK_INT < 16) o.inPreferredConfig = Bitmap.Config.RGB_565;

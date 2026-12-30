@@ -84,7 +84,7 @@ final class Screens {
         Local(MainActivity a, String title, String list, boolean root) {
             super(a, title, root, true, null);
             this.list = list;
-            empty = list.equals(HISTORY) ? "Videos you watch will show up here." : "This playlist is empty.\nUse “Add to…” on any video.";
+            empty = list.equals(HISTORY) ? "No videos watched yet." : "This playlist is empty.";
             source = t -> { Page p = new Page(); p.items.addAll(list.equals(HISTORY) ? Db.get().history() : Db.get().list(list)); return p; };
         }
         @Override void shown() { refresh(); }
@@ -110,7 +110,7 @@ final class Screens {
             for (Item i : sorted.subList(0, Math.min(120, sorted.size()))) { i.info = ago(i.info); p.items.add(i); }
             return p;
         });
-        s.empty = "Subscribe to channels and their new videos appear here.\nThis works without an account.";
+        s.empty = "New videos from channels you subscribe to appear here. You don't need an account.";
         s.action = "Sign in";
         s.onAction = () -> a.startActivity(new Intent(a, SignInActivity.class));
         return s;
@@ -193,8 +193,8 @@ final class Screens {
                     CardView c = v instanceof CardView ? (CardView) v : new CardView(main, true);
                     final Db.Download d = items.get(p);
                     Item i = item(d);
-                    i.info = d.state == Db.Download.DONE ? d.label + (d.path == null ? "" : "  ·  " + Menus.size(new File(d.path).length()))
-                            : d.state == Db.Download.FAILED ? "Failed: " + d.error : d.state == Db.Download.RUNNING ? d.label + "  ·  " + d.percent + "%" : "Waiting";
+                    i.info = d.state == Db.Download.DONE ? d.label + (d.path == null ? "" : ", " + Menus.size(new File(d.path).length()))
+                            : d.state == Db.Download.FAILED ? "Failed: " + d.error : d.state == Db.Download.RUNNING ? "Downloading " + d.label + ", " + d.percent + "%" : "Waiting";
                     i.watchedPercent = d.state == Db.Download.RUNNING ? d.percent : 0;
                     c.bind(i, main, Ui.dp(144));
                     c.setOnClickListener(x -> tap(d));
@@ -205,7 +205,7 @@ final class Screens {
             };
             l.setAdapter(adapter);
             addView(l);
-            empty = Ui.text(a, "No downloads yet.\nTap Download under any video.", 16, Ui.dim);
+            empty = Ui.text(a, "No downloads.", 16, Ui.dim);
             empty.setGravity(Gravity.CENTER);
             addView(empty, Ui.frame(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
         }
@@ -223,7 +223,7 @@ final class Screens {
                 c.add("Play", () -> tap(d));
                 c.add("Remove from list, keep file", () -> DownloadService.remove(d, false));
                 c.add("Delete file", () -> DownloadService.remove(d, true));
-                c.add("Where is it?", () -> Menus.text(main, "Location", d.path));
+                c.add("Show location", () -> Menus.text(main, "Location", d.path));
             } else {
                 if (d.state == Db.Download.FAILED) c.add("Try again", () -> retry(d));
                 c.add("Cancel download", () -> DownloadService.remove(d, false));

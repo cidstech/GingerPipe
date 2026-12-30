@@ -65,7 +65,7 @@ final class Grid extends BaseAdapter {
             row = new LinearLayout(a);
             row.setPadding(gap, gap, gap, gap);
             for (int i = 0; i < columns; i++) {
-                LinearLayout.LayoutParams lp = Ui.lin(0, Ui.WRAP, 1);
+                LinearLayout.LayoutParams lp = Ui.lin(0, Ui.MATCH, 1);
                 lp.setMargins(gap, 0, gap, 0);
                 row.addView(new CardView(a, compact), lp);
             }

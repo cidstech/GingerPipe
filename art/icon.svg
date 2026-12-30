@@ -1,28 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="dough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a052"/><stop offset=".5" stop-color="#c27a30"/><stop offset="1" stop-color="#8a4c17"/></linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>
-    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a4c"/><stop offset=".5" stop-color="#dc201e"/><stop offset="1" stop-color="#950c11"/></linearGradient>
-    <filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
-    <g id="man">
-      <path d="M150 196C150 116 196 72 256 72C316 72 362 116 362 196Z"/>
-      <rect x="150" y="210" width="212" height="196" rx="30"/>
-      <rect x="84" y="212" width="54" height="146" rx="27"/><rect x="374" y="212" width="54" height="146" rx="27"/>
-      <rect x="182" y="360" width="58" height="118" rx="29"/><rect x="272" y="360" width="58" height="118" rx="29"/>
-    </g>
+    <filter id="cookie" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="1" seed="4" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="30" xChannelSelector="R" yChannelSelector="G" result="cut"/>
+      <feGaussianBlur in="cut" stdDeviation="1.6"/>
+      <feComponentTransfer result="shape"><feFuncA type="linear" slope="3" intercept="-1"/></feComponentTransfer>
+      <feGaussianBlur in="shape" stdDeviation="13" result="dome"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="3"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .7 .3 0 0 0" result="crumb"/>
+      <feComposite in="dome" in2="crumb" operator="arithmetic" k2="1" k3=".11" result="height"/>
+      <feDiffuseLighting in="height" surfaceScale="15" diffuseConstant="1.12" lighting-color="#fff3df" result="light"><feDistantLight azimuth="265" elevation="60"/></feDiffuseLighting>
+      <feComposite in="light" in2="shape" operator="arithmetic" k1="1.06" result="lit"/>
+      <feGaussianBlur in="shape" stdDeviation="20" result="inner"/>
+      <feFlood flood-color="#7a3408" flood-opacity=".75"/><feComposite in2="inner" operator="out"/><feComposite in2="shape" operator="in" result="baked"/>
+      <feMerge><feMergeNode in="lit"/><feMergeNode in="baked"/></feMerge><feComposite in2="shape" operator="in" result="top"/>
+      <feOffset in="shape" dy="12" result="low"/><feFlood flood-color="#6a3310"/><feComposite in2="low" operator="in" result="side"/>
+      <feOffset in="shape" dy="20"/><feGaussianBlur stdDeviation="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .38 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="side"/><feMergeNode in="top"/></feMerge>
+    </filter>
+    <filter id="icing" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="1" seed="21" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="20" xChannelSelector="R" yChannelSelector="G" result="cut"/>
+      <feGaussianBlur in="cut" stdDeviation="1.4"/>
+      <feComponentTransfer result="shape"><feFuncA type="linear" slope="3" intercept="-1"/></feComponentTransfer>
+      <feGaussianBlur in="shape" stdDeviation="6" result="dome"/>
+      <feDiffuseLighting in="dome" surfaceScale="8" diffuseConstant="1.2" lighting-color="#fffdf8" result="light"><feDistantLight azimuth="265" elevation="58"/></feDiffuseLighting>
+      <feComposite in="light" in2="shape" operator="in" result="lit"/>
+      <feOffset in="shape" dy="6"/><feGaussianBlur stdDeviation="4"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .07  0 0 0 0 0  0 0 0 .55 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/></feMerge>
+    </filter>
   </defs>
-  <ellipse cx="256" cy="480" rx="150" ry="16" fill="#000" opacity=".4" filter="url(#soft)"/>
-  <g stroke="#5b2f0c" stroke-width="26" stroke-linecap="round"><path d="M196 92L168 44"/><path d="M316 92L344 44"/></g>
-  <g stroke="#cf8a3e" stroke-width="14" stroke-linecap="round"><path d="M196 92L168 44"/><path d="M316 92L344 44"/></g>
-  <use href="#man" fill="#5b2f0c" stroke="#5b2f0c" stroke-width="14" stroke-linejoin="round"/>
-  <use href="#man" fill="url(#dough)"/>
-  <path d="M164 186C168 122 206 86 256 86C306 86 344 122 348 186C300 164 212 164 164 186Z" fill="url(#gloss)"/>
-  <circle cx="212" cy="142" r="13" fill="#fff"/><circle cx="300" cy="142" r="13" fill="#fff"/>
-  <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M94 322L105 334L116 322L128 334"/><path d="M384 334L396 322L407 334L418 322"/>
-    <path d="M192 440L202 452L212 440L222 452L230 440"/><path d="M282 440L290 452L300 440L310 452L320 440"/>
-  </g>
-  <rect x="170" y="238" width="172" height="124" rx="34" fill="url(#red)" stroke="#fff" stroke-width="9"/>
-  <path d="M180 270C182 252 192 247 206 247H306C320 247 330 252 332 270C334 284 332 292 332 292C290 280 222 280 180 292C180 292 178 284 180 270Z" fill="url(#gloss)"/>
-  <path d="M232 270C232 263 239 260 245 263L291 293C297 297 297 303 291 307L245 337C239 340 232 337 232 330Z" fill="#fff"/>
+  <path filter="url(#cookie)" d="M161 56Q62 4 62 116L62 380Q62 492 161 440L423 300Q522 248 423 196Z" fill="#d08a45"/>
+  <path filter="url(#icing)" d="M181 127Q116 92 116 166L116 330Q116 404 181 369L345 283Q410 248 345 213Z" fill="none" stroke="#fff" stroke-width="27" stroke-linejoin="round"/>
 </svg>

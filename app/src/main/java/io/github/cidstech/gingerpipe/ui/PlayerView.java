@@ -67,14 +67,13 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
         captions = Ui.text(a, "", 16, 0xffffffff);
         captions.setGravity(Gravity.CENTER);
         captions.setPadding(Ui.dp(6), Ui.dp(2), Ui.dp(6), Ui.dp(2));
-        CardView.LayoutParamsFix.margins(this, captions, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, Ui.dp(12), 0, Ui.dp(12), Ui.dp(18));
+        Ui.place(this, captions, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, Ui.dp(12), 0, Ui.dp(12), Ui.dp(18));
 
         controls = new FrameLayout(a);
-        controls.setBackgroundColor(0x66000000);
+        controls.setBackgroundColor(0x80000000);
         addView(controls, Ui.frame(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
 
         top = Ui.row(a);
-        top.setBackgroundColor(0x66000000);
         top.addView(Ui.button(a, Icons.DOWN, 0xffffffff, "Minimize", v -> watch.minimize()), Ui.lin(Ui.dp(44), Ui.dp(44)));
         title = Ui.lines(Ui.text(a, "", 15, 0xffffffff), 1);
         top.addView(title, Ui.lin(0, Ui.WRAP, 1));
@@ -98,7 +97,6 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
         controls.addView(centre, Ui.frame(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
 
         bottom = Ui.row(a);
-        bottom.setBackgroundColor(0x66000000);
         now = Ui.text(a, "0:00", 12, 0xffffffff);
         now.setPadding(Ui.dp(10), 0, Ui.dp(2), 0);
         total = Ui.text(a, "0:00", 12, 0xffffffff);
@@ -125,12 +123,12 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
         message.setBackgroundColor(0xaa000000);
         message.setPadding(Ui.dp(16), Ui.dp(10), Ui.dp(16), Ui.dp(10));
         message.setOnClickListener(v -> { if (player.error != null) player.retry(); });
-        CardView.LayoutParamsFix.margins(this, message, Gravity.CENTER, Ui.dp(24), 0, Ui.dp(24), 0);
+        Ui.place(this, message, Gravity.CENTER, Ui.dp(24), 0, Ui.dp(24), 0);
         hint = Ui.bold(Ui.text(a, "", 14, 0xffffffff));
         hint.setBackgroundColor(0xcc000000);
         hint.setPadding(Ui.dp(12), Ui.dp(6), Ui.dp(12), Ui.dp(6));
         hint.setVisibility(GONE);
-        CardView.LayoutParamsFix.margins(this, hint, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, Ui.dp(52), 0, 0);
+        Ui.place(this, hint, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, Ui.dp(52), 0, 0);
 
         gestures = new GestureDetector(a, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
@@ -152,8 +150,6 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
         refresh();
     }
 
-    // ---- surface ------------------------------------------------------------------------------
-
     @Override public void surfaceCreated(SurfaceHolder h) { player.surface(h); }
     @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) { }
     @Override public void surfaceDestroyed(SurfaceHolder h) { player.surface(null); }
@@ -171,8 +167,6 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
 
     void attach() { removeCallbacks(clock); post(clock); }
     void detach() { removeCallbacks(clock); }
-
-    // ---- controls -----------------------------------------------------------------------------
 
     private final android.graphics.Rect bars = new android.graphics.Rect();
     void setMini(boolean m) { mini = m; if (m) show(false); refresh(); }
@@ -257,12 +251,10 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
     private void scrub(long ms, boolean done) {
         now.setText(Ui.clock(ms));
         String label = Ui.clock(ms);
-        for (Watch.Chapter k : line.chapters) if (k.startMs <= ms) label = Ui.clock(ms) + " · " + k.title;
+        for (Watch.Chapter k : line.chapters) if (k.startMs <= ms) label = Ui.clock(ms) + "  " + k.title;
         hint(label);
         if (done) { preview.setVisibility(GONE); player.seek(ms); } else storyboard(ms);
     }
-
-    // ---- storyboard previews ------------------------------------------------------------------
 
     private String sheetUrl;
     private Bitmap sheet;
@@ -295,8 +287,6 @@ final class PlayerView extends FrameLayout implements SurfaceHolder.Callback {
             }
         } catch (RuntimeException ignored) { /* an unfamiliar format just means no preview */ }
     }
-
-    // ---- gestures -----------------------------------------------------------------------------
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         gestures.onTouchEvent(e);
