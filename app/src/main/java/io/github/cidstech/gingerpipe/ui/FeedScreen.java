@@ -231,6 +231,7 @@ class FeedScreen extends Screen {
             setText(on ? "✓ Subscribed" : "Subscribe");
             setTextColor(on ? Ui.dim : 0xffffffff);
             setBackgroundDrawable(Ui.touch(on ? Ui.bg : Ui.RED));
+            setPadding(Ui.dp(12), Ui.dp(8), Ui.dp(12), Ui.dp(8)); // old Androids reset it with the background
         }
     }
 }

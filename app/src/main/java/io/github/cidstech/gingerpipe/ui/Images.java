@@ -103,6 +103,8 @@ final class Images {
             o = new BitmapFactory.Options();
             o.inSampleSize = s;
             if (Build.VERSION.SDK_INT < 16) o.inPreferredConfig = Bitmap.Config.RGB_565;
+            // Android 2.3 counts pixels against a heap of 16 MB or so. Purgeable ones live in shared memory instead.
+            if (Build.VERSION.SDK_INT < 11) o.inPurgeable = o.inInputShareable = true;
             Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
             if (b == null) f.delete();
             return b;

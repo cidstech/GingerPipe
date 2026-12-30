@@ -54,6 +54,8 @@ public final class Tls {
             SSLContext ctx;
             try {
                 Provider p = org.conscrypt.Conscrypt.newProvider();
+                // Last in line, so it only fills gaps: Android 2.3 can't check newer (ECDSA) certificate signatures.
+                java.security.Security.addProvider(p);
                 ctx = SSLContext.getInstance("TLS", p);
                 ctx.init(null, tmf.getTrustManagers(), null);
                 description = "Conscrypt";

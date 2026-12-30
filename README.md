@@ -36,9 +36,9 @@ Allow **Unknown sources** in Android's settings, then open the APK.
 
 ## What to expect
 
-- **Android 2.3 to 4.0** use the system's own player, up to 360p, with no live streams. **4.1 and later** get everything.
+- **Android 2.3 to 4.0** use the system's own player, up to 360p, with no live streams. YouTube now encodes even these files in H.264 Main profile, so a few of the oldest devices will browse but not play. **4.1 and later** get everything.
 - 1440p and 60 fps need a hardware decoder that supports them. YouTube has no 1440p in H.264.
-- Tested on emulators running Android 5.0 and 9. Other versions, x86, and signed-in features have had little or no testing. Reports from real devices are very welcome.
+- Tested on emulators running Android 2.3.7, 5.0 and 9. On 2.3.7, browsing and the player work, but the emulator can't decode YouTube's own files. Android 3.0 to 4.4, x86, 1440p60 and signed-in features are untested so far. Reports from real devices are very welcome.
 - YouTube changes often, and any change can break an unofficial client until it is updated.
 - **Signing in is at your own risk.** Google does not endorse unofficial apps, so consider a secondary account. Everything except account features works signed out.
 

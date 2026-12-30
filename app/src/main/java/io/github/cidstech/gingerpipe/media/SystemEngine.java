@@ -83,7 +83,11 @@ final class SystemEngine implements Engine, MediaPlayer.OnPreparedListener, Medi
             mp.setOnBufferingUpdateListener(this);
             mp.setOnVideoSizeChangedListener(this);
             if (holder != null) mp.setDisplay(holder);
-            mp.setDataSource(url);
+            if (url.startsWith("/")) {
+                // The system's media process can't open our private files by name, only through us.
+                java.io.FileInputStream in = new java.io.FileInputStream(url);
+                try { mp.setDataSource(in.getFD()); } finally { in.close(); }
+            } else mp.setDataSource(url);
             mp.prepareAsync();
         } catch (Exception e) {
             events.onError("Couldn't open this video: " + e.getMessage(), false);
@@ -109,7 +113,9 @@ final class SystemEngine implements Engine, MediaPlayer.OnPreparedListener, Medi
         if (m != mp) return true;
         boolean io = what == MediaPlayer.MEDIA_ERROR_SERVER_DIED || extra == -1004 || extra == -110;
         kill();
-        events.onError("Android's player gave up on this video (" + what + ", " + extra + ")", io);
+        // What Android 2.x says when its decoder only takes H.264's baseline profile. YouTube now uses main.
+        boolean codec = what == 1 && extra == Integer.MIN_VALUE;
+        events.onError(codec ? "This device's video decoder can't play YouTube's current format." : "Android's player gave up on this video (" + what + ", " + extra + ")", io);
         return true;
     }
     @Override public boolean onInfo(MediaPlayer m, int what, int extra) {
