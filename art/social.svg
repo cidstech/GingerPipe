@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640"><defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#141414"/></linearGradient></defs><rect width="1280" height="640" fill="url(#bk)"/><svg x="70" y="96" width="440" height="440" viewBox="0 0 512 512"><defs>
+    <linearGradient id="dough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a052"/><stop offset=".5" stop-color="#c27a30"/><stop offset="1" stop-color="#8a4c17"/></linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a4c"/><stop offset=".5" stop-color="#dc201e"/><stop offset="1" stop-color="#950c11"/></linearGradient>
+    <filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
+    <g id="man">
+      <path d="M150 196C150 116 196 72 256 72C316 72 362 116 362 196Z"/>
+      <rect x="150" y="210" width="212" height="196" rx="30"/>
+      <rect x="84" y="212" width="54" height="146" rx="27"/><rect x="374" y="212" width="54" height="146" rx="27"/>
+      <rect x="182" y="360" width="58" height="118" rx="29"/><rect x="272" y="360" width="58" height="118" rx="29"/>
+    </g>
+  </defs>
+  <ellipse cx="256" cy="480" rx="150" ry="16" fill="#000" opacity=".4" filter="url(#soft)"/>
+  <g stroke="#5b2f0c" stroke-width="26" stroke-linecap="round"><path d="M196 92L168 44"/><path d="M316 92L344 44"/></g>
+  <g stroke="#cf8a3e" stroke-width="14" stroke-linecap="round"><path d="M196 92L168 44"/><path d="M316 92L344 44"/></g>
+  <use href="#man" fill="#5b2f0c" stroke="#5b2f0c" stroke-width="14" stroke-linejoin="round"/>
+  <use href="#man" fill="url(#dough)"/>
+  <path d="M164 186C168 122 206 86 256 86C306 86 344 122 348 186C300 164 212 164 164 186Z" fill="url(#gloss)"/>
+  <circle cx="212" cy="142" r="13" fill="#fff"/><circle cx="300" cy="142" r="13" fill="#fff"/>
+  <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M94 322L105 334L116 322L128 334"/><path d="M384 334L396 322L407 334L418 322"/>
+    <path d="M192 440L202 452L212 440L222 452L230 440"/><path d="M282 440L290 452L300 440L310 452L320 440"/>
+  </g>
+  <rect x="170" y="238" width="172" height="124" rx="34" fill="url(#red)" stroke="#fff" stroke-width="9"/>
+  <path d="M180 270C182 252 192 247 206 247H306C320 247 330 252 332 270C334 284 332 292 332 292C290 280 222 280 180 292C180 292 178 284 180 270Z" fill="url(#gloss)"/>
+  <path d="M232 270C232 263 239 260 245 263L291 293C297 297 297 303 291 307L245 337C239 340 232 337 232 330Z" fill="#fff"/>
+</svg><svg x="530" y="190" width="670" height="188.4375" viewBox="0 0 640 180"><defs>
+    <linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4453b"/><stop offset=".5" stop-color="#d81f1f"/><stop offset="1" stop-color="#97090f"/></linearGradient>
+    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+  </defs>
+  <text x="6" y="128" font-family="Roboto Condensed, Arial Narrow, Helvetica Neue" font-stretch="condensed" font-weight="700" font-size="112" textLength="322" lengthAdjust="spacingAndGlyphs" fill="#f2f2f2">Ginger</text>
+  <rect x="362" y="38" width="250" height="112" fill="url(#wb)"/><rect x="362" y="44" width="250" height="44" fill="url(#wg)"/>
+  <rect x="342" y="22" width="34" height="144" rx="9" fill="url(#wb)"/><rect x="346" y="28" width="26" height="56" rx="6" fill="url(#wg)"/>
+  <rect x="600" y="22" width="34" height="144" rx="9" fill="url(#wb)"/><rect x="604" y="28" width="26" height="56" rx="6" fill="url(#wg)"/>
+  <text x="394" y="128" font-family="Roboto Condensed, Arial Narrow, Helvetica Neue" font-stretch="condensed" font-weight="700" font-size="104" textLength="188" lengthAdjust="spacingAndGlyphs" fill="#fff">Pipe</text>
+</svg><text x="538" y="450" font-family="Roboto, Helvetica Neue, Arial" font-size="34" fill="#bdbdbd">YouTube for the Androids time forgot.</text><text x="538" y="496" font-family="Roboto, Helvetica Neue, Arial" font-size="26" fill="#8a8a8a">Android 2.3 – 9  ·  ARMv7 · ARM64 · x86</text></svg>
